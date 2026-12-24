@@ -19,6 +19,9 @@ class R46ca01:
   static BAUD-RATE-ADDRESS_ ::= 0x03
   static CORRECTION-ADDRESS_ ::= 0x04
 
+  /** The raw temperature (0x8000 as signed value) if no sensor is connected. */
+  static RAW-NO-SENSOR_ ::= int.MIN-16
+
   static BAUD-RATE-1200_ ::= 0
   static BAUD-RATE-2400_ ::= 1
   static BAUD-RATE-4800_ ::= 2
@@ -61,14 +64,14 @@ class R46ca01:
   */
   read-temperature -> float:
     raw := read-temperature --raw
-    if raw == 0x8000: throw "NO_DS18B20_OR_ERROR"
+    if raw == RAW-NO-SENSOR_: throw "NO_DS18B20_OR_ERROR"
     return raw * 0.1
 
   /**
   Reads the temperature and returns the raw value.
 
   Returns the value as given by the sensor.
-  If the returned value equals 0x8000 then no DS18B20 is connected to the
+  If the returned value equals -32768 then no DS18B20 is connected to the
     board, or another error was encountered.
 
   Each unit corresponds to 0.1 degrees Celsius.
